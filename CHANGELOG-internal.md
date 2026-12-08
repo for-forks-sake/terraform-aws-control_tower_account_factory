@@ -1,3 +1,12 @@
+## Unreleased
+
+## v1.21.1-internal-0.2.0
+
+### Changed
+
+- All buildspecs now fail fast if `.terraform.lock.hcl` is missing and run `terraform init -lockfile=readonly`, so the committed lock file is required and never rewritten at build time (OSS and TFC/TFE paths).
+- Stopped git-ignoring `.terraform.lock.hcl` in this repo and the sample customization repos.
+
 ## v1.21.1-internal-0.1.1
 
 ### Fixed

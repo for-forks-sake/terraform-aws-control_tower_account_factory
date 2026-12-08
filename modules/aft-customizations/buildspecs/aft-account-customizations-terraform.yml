@@ -176,10 +176,11 @@ phases:
             fi
 
             cd $DEFAULT_PATH/$CUSTOMIZATION/terraform
+            test -f .terraform.lock.hcl || { echo "ERROR: .terraform.lock.hcl not found in $(pwd). Commit the dependency lock file."; exit 1; }
             export AWS_PROFILE=aft-management-admin
             case "$TF_COMMAND" in
               plan)
-                /opt/aft/bin/terraform init -no-color
+                /opt/aft/bin/terraform init -lockfile=readonly -no-color
                 plan_exit_code=0
                 /opt/aft/bin/terraform plan -out=tfplan -no-color -detailed-exitcode || plan_exit_code=$?
                 if [[ $plan_exit_code -eq 1 ]]; then
@@ -190,11 +191,11 @@ phases:
                 fi
                 ;;
               apply)
-                /opt/aft/bin/terraform init -no-color
+                /opt/aft/bin/terraform init -lockfile=readonly -no-color
                 /opt/aft/bin/terraform apply tfplan -no-color
                 ;;
               *)
-                /opt/aft/bin/terraform init -no-color
+                /opt/aft/bin/terraform init -lockfile=readonly -no-color
                 /opt/aft/bin/terraform apply -no-color --auto-approve
                 ;;
             esac
@@ -225,6 +226,7 @@ phases:
               fi
               for f in *.tf; do echo "\n \n"; echo $f; cat $f; done
 
+              test -f .terraform.lock.hcl || { echo "ERROR: .terraform.lock.hcl not found in $(pwd). Commit the dependency lock file."; exit 1; }
               cd $DEFAULT_PATH/$CUSTOMIZATION
               tar -czf temp_configuration_file.tar.gz -C terraform --exclude .git --exclude venv .
               python3 $DEFAULT_PATH/aws-aft-core-framework/sources/scripts/workspace_manager.py \

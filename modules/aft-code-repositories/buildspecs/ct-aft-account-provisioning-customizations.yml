@@ -78,7 +78,8 @@ phases:
           export AWS_ACCESS_KEY_ID=$(echo ${JSON} | jq --raw-output ".Credentials[\"AccessKeyId\"]")
           export AWS_SECRET_ACCESS_KEY=$(echo ${JSON} | jq --raw-output ".Credentials[\"SecretAccessKey\"]")
           export AWS_SESSION_TOKEN=$(echo ${JSON} | jq --raw-output ".Credentials[\"SessionToken\"]")
-          terraform init -no-color
+          test -f .terraform.lock.hcl || { echo "ERROR: .terraform.lock.hcl not found in $(pwd). Commit the dependency lock file."; exit 1; }
+          terraform init -lockfile=readonly -no-color
         else
           TF_BACKEND_REGION=$(aws ssm get-parameter --name "/aft/config/oss-backend/primary-region" --query "Parameter.Value" --output text)
           TF_ORG_NAME=$(aws ssm get-parameter --name "/aft/config/terraform/org-name" --query "Parameter.Value" --output text)
@@ -101,6 +102,7 @@ phases:
             echo "No Jinja2 templates found - skipping template processing"
           fi
           for f in *.tf; do echo "\n \n"; echo $f; cat $f; done
+          test -f .terraform.lock.hcl || { echo "ERROR: .terraform.lock.hcl not found in $(pwd). Commit the dependency lock file."; exit 1; }
           cd $DEFAULT_PATH
           tar -czf temp_configuration_file.tar.gz -C terraform --exclude .git --exclude venv .
           python3 $DEFAULT_PATH/aws-aft-core-framework/sources/scripts/workspace_manager.py \
