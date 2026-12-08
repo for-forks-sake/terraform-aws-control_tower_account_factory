@@ -188,7 +188,6 @@ cython_debug/
 
 ### Terraform ###
 .tflint.hcl
-.terraform.lock.hcl
 backend.tf
 .terraform
 

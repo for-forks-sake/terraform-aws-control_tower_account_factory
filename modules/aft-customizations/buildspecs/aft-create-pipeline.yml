@@ -87,5 +87,6 @@ phases:
     on-failure: ABORT
     commands:
       - export AWS_PROFILE=aft-management-admin
-      - terraform init -no-color
+      - test -f .terraform.lock.hcl || { echo "ERROR .terraform.lock.hcl not found in $(pwd)"; exit 1; }
+      - terraform init -lockfile=readonly -no-color
       - terraform apply -var="account_id=$VENDED_ACCOUNT_ID" -no-color --auto-approve
